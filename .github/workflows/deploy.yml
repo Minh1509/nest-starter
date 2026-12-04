@@ -41,13 +41,14 @@ jobs:
           ECR_REGISTRY: ${{ steps.ecr.outputs.registry }}
           ECR_REPOSITORY: ${{ vars.ECR_REPOSITORY }}
         run: |
-          IMAGE=$ECR_REGISTRY/$ECR_REPOSITORY:$GITHUB_SHA
+          IMAGE="$ECR_REGISTRY/$ECR_REPOSITORY:$GITHUB_SHA"
 
-          docker build \
+          docker buildx build \
+            --provenance=false \
+            --push \
             -f .docker/compose/nodejs/Dockerfile \
-            -t $IMAGE .
-
-          docker push $IMAGE
+            -t "$IMAGE" \
+            .
 
       # 5. Tìm EC2 theo Tag
       - name: Find EC2
