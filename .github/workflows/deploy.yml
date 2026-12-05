@@ -95,8 +95,8 @@ jobs:
                   "docker pull \($image)",
                   "docker stop nest-starter || true",
                   "docker rm nest-starter || true",
-                  "test -f /etc/nest-starter/app.env",
-                  "docker run -d --name nest-starter --restart always -p 3000:3000 --env-file /etc/nest-starter/app.env --env NODE_ENV=production --env APP_PORT=3000 \($image)"
+                  "test -f /etc/nest-starter/.env",
+                  "docker run -d --name nest-starter --restart always -p 3600:3600 --env-file /etc/nest-starter/.env \($image)"
                 ]
               }')" \
             --query "Command.CommandId" \
