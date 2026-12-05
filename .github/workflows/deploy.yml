@@ -93,11 +93,12 @@ jobs:
               '{
                 commands: [
                   "set -e",
+                  "test -f /opt/nest-starter/.env",
                   "aws ecr get-login-password --region \($region) | docker login --username AWS --password-stdin \($registry)",
                   "docker pull \($image)",
                   "if docker container inspect nest-starter >/dev/null 2>&1; then docker stop nest-starter && docker rm nest-starter; fi",
-                  "test -f /opt/nest-starter/.env",
-                  "docker run -d --name nest-starter --restart always --add-host=host.docker.internal:host-gateway -p 3600:3600 --env-file /opt/nest-starter/.env \($image)"
+                  "docker run -d --name nest-starter --restart always --add-host=host.docker.internal:host-gateway -p 3600:3600 --env-file /opt/nest-starter/.env \($image)",
+                  "docker image prune -a -f"
                 ]
               }')" \
             --query "Command.CommandId" \
