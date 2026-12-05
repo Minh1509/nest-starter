@@ -96,8 +96,8 @@ jobs:
                   "aws ecr get-login-password --region \($region) | docker login --username AWS --password-stdin \($registry)",
                   "docker pull \($image)",
                   "if docker container inspect nest-starter >/dev/null 2>&1; then docker stop nest-starter && docker rm nest-starter; fi",
-                  "test -f /etc/nest-starter/.env",
-                  "docker run -d --name nest-starter --restart always -p 3600:3600 --env-file /etc/nest-starter/.env \($image)"
+                  "test -f /opt/nest-starter/.env",
+                  "docker run -d --name nest-starter --restart always -p 3600:3600 --env-file /opt/nest-starter/.env \($image)"
                 ]
               }')" \
             --query "Command.CommandId" \
