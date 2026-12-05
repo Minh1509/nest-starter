@@ -89,14 +89,13 @@ jobs:
               --arg region "$AWS_REGION" \
               --arg registry "$ECR_REGISTRY" \
               '{
-                commands: [
+                "commands": [
                   "set -e",
-                  "aws ecr get-login-password --region \($region) | docker login --username AWS --password-stdin \($registry)",
-                  "docker pull \($image)",
-                  "docker stop nest-starter || true",
-                  "docker rm nest-starter || true",
+                  "aws ecr get-login-password --region REGION | docker login --username AWS --password-stdin REGISTRY",
+                  "docker pull IMAGE",
+                  "if docker container inspect nest-starter >/dev/null 2>&1; then docker stop nest-starter; docker rm nest-starter; fi",
                   "test -f /etc/nest-starter/.env",
-                  "docker run -d --name nest-starter --restart always -p 3600:3600 --env-file /etc/nest-starter/.env \($image)"
+                  "docker run -d --name nest-starter --restart always -p 3600:3600 --env-file /etc/nest-starter/.env IMAGE"
                 ]
               }')" \
             --query "Command.CommandId" \
