@@ -57,7 +57,7 @@ jobs:
           IDS=$(aws ec2 describe-instances \
             --filters \
               "Name=tag:App,Values=nest-starter" \
-              "Name=tag:DeployBy,Values=GitHubActions" \
+              "Name=tag:DeployBy,Values=GithubActions" \
               "Name=instance-state-name,Values=running" \
             --query "Reservations[].Instances[].InstanceId" \
             --output text)
