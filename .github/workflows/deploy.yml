@@ -97,7 +97,7 @@ jobs:
                   "docker pull \($image)",
                   "if docker container inspect nest-starter >/dev/null 2>&1; then docker stop nest-starter && docker rm nest-starter; fi",
                   "test -f /opt/nest-starter/.env",
-                  "docker run -d --name nest-starter --restart always host.docker.internal -p 3600:3600 --env-file /opt/nest-starter/.env \($image)"
+                  "docker run -d --name nest-starter --restart always --add-host=host.docker.internal:host-gateway -p 3600:3600 --env-file /opt/nest-starter/.env \($image)"
                 ]
               }')" \
             --query "Command.CommandId" \
