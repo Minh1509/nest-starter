@@ -48,8 +48,8 @@ export const validationSchema = Joi.object({
 
   //AWS S3 config validation
   AWS_S3_REGION: Joi.string().required(),
-  AWS_S3_ACCESS_KEY_ID: Joi.string().required(),
-  AWS_S3_SECRET_ACCESS_KEY: Joi.string().required(),
+  AWS_S3_ACCESS_KEY_ID: Joi.string().optional(),
+  AWS_S3_SECRET_ACCESS_KEY: Joi.string().optional(),
   AWS_S3_BUCKET_NAME: Joi.string().required(),
   AWS_S3_URL: Joi.string().uri().required(),
   AWS_CLOUDFRONT_URL: Joi.string().uri().allow('').optional(),

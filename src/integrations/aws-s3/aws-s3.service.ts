@@ -28,10 +28,12 @@ export class AwsS3Service {
       region: this.region,
       endpoint: this.s3Url,
       forcePathStyle: true,
-      credentials: {
-        accessKeyId: this.s3Config.awsS3AccessKeyId,
-        secretAccessKey: this.s3Config.awsS3SecretAccessKey,
-      },
+      ...(this.s3Config.awsS3AccessKeyId && {
+        credentials: {
+          accessKeyId: this.s3Config.awsS3AccessKeyId,
+          secretAccessKey: this.s3Config.awsS3SecretAccessKey!,
+        },
+      }),
     });
   }
 
