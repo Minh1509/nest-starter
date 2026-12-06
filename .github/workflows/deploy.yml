@@ -41,7 +41,8 @@ jobs:
           ECR_REGISTRY: ${{ steps.ecr.outputs.registry }}
           ECR_REPOSITORY: ${{ vars.ECR_REPOSITORY }}
         run: |
-          IMAGE="$ECR_REGISTRY/$ECR_REPOSITORY:$GITHUB_SHA"
+          IMAGE_TAG="${GITHUB_SHA:0:7}"
+          IMAGE="$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG"
 
           docker buildx build \
             --provenance=false \
@@ -80,12 +81,13 @@ jobs:
         run: |
           set -euo pipefail
 
-          IMAGE="$ECR_REGISTRY/$ECR_REPOSITORY:$GITHUB_SHA"
+          IMAGE_TAG="${GITHUB_SHA:0:7}"
+          IMAGE="$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG"
 
           COMMAND_ID=$(aws ssm send-command \
             --document-name AWS-RunShellScript \
             --instance-ids $INSTANCE_IDS \
-            --comment "Deploy NestJS $GITHUB_SHA" \
+            --comment "Deploy NestJS $IMAGE_TAG" \
             --parameters "$(jq -n \
               --arg image "$IMAGE" \
               --arg region "$AWS_REGION" \
