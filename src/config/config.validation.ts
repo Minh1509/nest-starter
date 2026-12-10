@@ -23,6 +23,7 @@ export const validationSchema = Joi.object({
 
   //Redis config validation
   REDIS_URL: Joi.string().uri().required(),
+  REDIS_MODE: Joi.string().valid('standalone', 'cluster').default('standalone'),
 
   //JWT config validation
   JWT_SECRET: Joi.string().required(),
