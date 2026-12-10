@@ -1,10 +1,10 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { Redis } from 'ioredis';
+import { Cluster } from 'ioredis';
 import { REDIS_CLIENT } from './redis.constant';
 
 @Injectable()
 export class RedisService {
-  constructor(@Inject(REDIS_CLIENT) private readonly redis: Redis) {}
+  constructor(@Inject(REDIS_CLIENT) private readonly redis: Cluster) {}
 
   async setValue<T = any>(key: string, value: T, ttlSeconds?: number): Promise<void> {
     const serialized = typeof value === 'string' ? value : JSON.stringify(value);
@@ -38,9 +38,24 @@ export class RedisService {
   }
 
   async deleteByPattern(pattern: string): Promise<void> {
-    const keys = await this.redis.keys(pattern);
-    if (keys.length > 0) {
-      await this.redis.del(...keys);
+    for (const node of this.redis.nodes('master')) {
+      let cursor = '0';
+
+      do {
+        const [nextCursor, keys] = await node.scan(
+          cursor,
+          'MATCH',
+          pattern,
+          'COUNT',
+          100,
+        );
+
+        for (const key of keys) {
+          await node.del(key);
+        }
+
+        cursor = nextCursor;
+      } while (cursor !== '0');
     }
   }
 

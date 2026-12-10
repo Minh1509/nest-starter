@@ -13,30 +13,51 @@ import { RedisService } from './redis.service';
     {
       provide: REDIS_CLIENT,
       useFactory: async (configService: ConfigService, logger: Logger) => {
-        const redisUrl = configService.get<string>('REDIS_URL');
+        const redisUrl = new URL(configService.getOrThrow<string>('REDIS_URL'));
 
-        const redisClient = new IORedis(redisUrl, {
-          retryStrategy: () => null,
-          maxRetriesPerRequest: null,
-        });
+        if (!['redis:', 'rediss:'].includes(redisUrl.protocol)) {
+          throw new Error(`Unsupported Redis URL protocol: ${redisUrl.protocol}`);
+        }
+
+        const database = redisUrl.pathname.replace('/', '');
+        if (database && database !== '0') {
+          throw new Error('Redis Cluster only supports database 0');
+        }
+
+        const redisClient = new IORedis.Cluster(
+          [
+            {
+              host: redisUrl.hostname,
+              port: Number(redisUrl.port || 6379),
+            },
+          ],
+          {
+            redisOptions: {
+              username: redisUrl.username
+                ? decodeURIComponent(redisUrl.username)
+                : undefined,
+              password: redisUrl.password
+                ? decodeURIComponent(redisUrl.password)
+                : undefined,
+              ...(redisUrl.protocol === 'rediss:' ? { tls: {} } : {}),
+            },
+            clusterRetryStrategy: (times) =>
+              times < 5 ? Math.min(100 + times * 100, 1000) : null,
+          },
+        );
 
         redisClient.on('error', (err) => {
           logger.error({ message: `${err.message}`, context: 'RedisClient' });
         });
 
-        redisClient.on('connect', () => {
+        redisClient.on('ready', () => {
           logger.info({
-            message: `Redis client connected`,
+            message: `Redis cluster client ready`,
             context: 'RedisClient',
           });
         });
 
-        // Check redis connection
-        try {
-          await redisClient.ping();
-        } catch (err) {
-          throw new Error(err.message);
-        }
+        await redisClient.ping();
 
         return redisClient;
       },
