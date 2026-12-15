@@ -17,7 +17,7 @@ env:
   AWS_REGION: ${{ vars.AWS_REGION }}
   ECR_REPOSITORY: ${{ vars.ECR_REPOSITORY }}
   ECS_CLUSTER: nest-starter-ecs-production
-  ECS_SERVICE: nest-starter-api
+  ECS_SERVICE: nest-starter-ecs-production-service-kto52mul
   TASK_DEFINITION_FAMILY: nest-starter-ecs-production
   CONTAINER_NAME: nest-starter-api
 
