@@ -7,4 +7,12 @@ export class AppService {
   getHello(): string {
     return 'Hello World!';
   }
+
+  getHealth() {
+    return {
+      status: 'ok',
+      service: 'nest-starter',
+      timestamp: new Date().toISOString(),
+    };
+  }
 }
