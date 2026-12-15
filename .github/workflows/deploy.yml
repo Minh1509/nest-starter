@@ -16,7 +16,7 @@ concurrency:
 env:
   AWS_REGION: ${{ vars.AWS_REGION }}
   ECR_REPOSITORY: ${{ vars.ECR_REPOSITORY }}
-  ECS_CLUSTER: nest-starter-production
+  ECS_CLUSTER: nest-starter-ecs-production
   ECS_SERVICE: nest-starter-api
   TASK_DEFINITION_FAMILY: nest-starter-ecs-production
   CONTAINER_NAME: nest-starter-api
